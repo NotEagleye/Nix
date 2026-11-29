@@ -24,7 +24,7 @@
         "polybar".source       = Config + "polybar";
         "rofi".source          = Config + "rofi";
 
-        "mpd/mpd.conf".source = Config + "mpd.conf";
+        "mpd/mpd.conf".source  = Config + "mpd.conf";
 
         "picom.conf".source    = Config + "picom.conf";
         "starship.toml".source = Config + "starship.toml";
@@ -54,6 +54,7 @@
           ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
           dl-song = "yt-dlp -x --audio-format opus --embed-thumbnail --embed-metadata --embed-subs --sub-langs all -o \"$HOME/Music/%(title)s.%(ext)s\"";
           dl-album = "yt-dlp -x --audio-format opus --embed-thumbnail --embed-metadata --embed-subs --sub-langs all -o \"$HOME/Music/%(playlist_index)s - %(title)s.%(ext)s\"";
+          reload = "sudo nixos-rebuild switch --flake /home/lenovo/nixos/#Lenovo";
         };
 
         initContent = ''
@@ -69,17 +70,154 @@
         package = null;
         checkConfig = false;
 
+        config =
+          let
+            Modifier = "Mod4";
+          in
+          {
+            modifier = Modifier;
+            bars = [];
+
+            fonts = {
+              names = [ "JetBrainsMono Nerd Font" ];
+              size = 10.0;
+            };
+
+            gaps = {
+              inner = 8;
+              outer = 8;
+            };
+
+            floating = {
+              border = 2;
+              titlebar = false;
+
+              modifier = Modifier;
+              criteria = [
+                { app_id = "filemanager"; }
+                { instance = "filemanager"; }
+              ];
+            };
+
+            window = {
+              border = 2;
+              titlebar = false;
+
+              commands = [
+                {
+                  command = "floating enable, resize set 1000 650, move position center";
+                  criteria = { app_id = "filemanager"; };
+                }
+                {
+                  command = "floating enable, resize set 1000 650, move position center";
+                  criteria = { instance = "filemanager"; };
+                }
+              ];
+            };
+
+            colors = {
+              focused = {
+                border = "#89b4fa";
+                background = "#89b4fa";
+                text = "#11111b";
+                indicator = "#b4bfea";
+                childBorder = "#89b4fa";
+              };
+              focusedInactive = {
+                border = "#313244";
+                background = "#313244";
+                text = "#cdd6f4";
+                indicator = "#45475a";
+                childBorder = "#313244";
+              };
+              unfocused = {
+                border = "#1e1e2e";
+                background = "#1e1e2e";
+                text = "#6c7086";
+                indicator = "#313244";
+                childBorder = "#1e1e2e";
+              };
+            };
+
+            output = {
+              "eDP-1" = {
+                mode = "1920x1080@144.003Hz";
+                scale = "1";
+              };
+            };
+
+            keybindings = lib.mkOptionDefault {
+              "${Modifier}+Return" = "exec ${pkgs.kitty}/bin/kitty";
+              "${Modifier}+e" = "exec ${pkgs.kitty}/bin/kitty --app-id filemanager --name filemanager -e ${pkgs.yazi}/bin/yazi";
+              "${Modifier}+r" = "exec fuzzel";
+              "${Modifier}+b" = "exec helium";
+
+              "Print" = "exec ${pkgs.grim}/bin/grim -g \"$(${pkgs.slurp}/bin/slurp)\" - | ${pkgs.wl-clipboard}/bin/wl-copy -t image/png";
+              "Control+Print" = "exec ${pkgs.grim}/bin/grim - | ${pkgs.wl-clipboard}/bin/wl-copy -t image/png";
+
+              "${Modifier}+q" = "kill";
+              "${Modifier}+f" = "fullscreen toggle";
+              "${Modifier}+s" = "layout toggle split";
+              "${Modifier}+t" = "floating toggle";
+              "${Modifier}+space" = "focus mode_toggle";
+              "${Modifier}+a" = "focus parent";
+
+              "${Modifier}+h" = "focus left";
+              "${Modifier}+j" = "focus down";
+              "${Modifier}+k" = "focus up";
+              "${Modifier}+l" = "focus right";
+              "${Modifier}+Left" = "focus left";
+              "${Modifier}+Down" = "focus down";
+              "${Modifier}+Up" = "focus up";
+              "${Modifier}+Right" = "focus right";
+
+              "${Modifier}+Control+h" = "move left";
+              "${Modifier}+Control+j" = "move down";
+              "${Modifier}+Control+k" = "move up";
+              "${Modifier}+Control+l" = "move right";
+              "${Modifier}+Control+Left" = "move left";
+              "${Modifier}+Control+Down" = "move down";
+              "${Modifier}+Control+Up" = "move up";
+              "${Modifier}+Control+Right" = "move right";
+
+              "${Modifier}+Shift+h" = "split h";
+              "${Modifier}+Shift+v" = "split v";
+
+              "${Modifier}+Shift+c" = "reload";
+              "${Modifier}+Shift+e" = "exec swaymsg exit";
+
+              "${Modifier}+equal" = "resize grow width 50 px";
+              "${Modifier}+minus" = "resize shrink width 50 px";
+              "${Modifier}+Shift+equal" = "resize grow height 50 px";
+              "${Modifier}+Shift+minus" = "resize shrink height 50 px";
+
+              "XF86AudioRaiseVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ -l 1.0";
+              "XF86AudioLowerVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- -l 1.0";
+
+              "XF86AudioMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+              "XF86AudioMicMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+
+              "XF86MonBrightnessUp" = "exec brightnessctl set +5%";
+              "XF86MonBrightnessDown" = "exec brightnessctl set 5%-";
+            };
+
+            startup = [
+              { command = "${pkgs.awww}/bin/awww-daemon"; }
+              { command = "${pkgs.wlsunset}/bin/wlsunset -t 4000 -T 4001"; always = true; }
+            ];
+          };
+
         extraConfig = ''
-          corner_radius 10
-          shadows enable
-          shadow_blur_radius 20
-          shadow_color #0000007F
+          corner_radius 0
 
           blur enable
           blur_xray disable
-          blur_passes 2
+          blur_passes 1
           blur_radius 5
-          default_dim_inactive 0.1
+
+          default_dim_inactive 0
+
+          animation_duration_ms 150
         '';
       };
 
@@ -240,7 +378,7 @@
           enable_audio_bell = "no";
           mouse_hide_wait = -1;
 
-          background_opacity = "1";
+          background_opacity = "0.8";
           dynamic_background_opacity = "yes";
           cursor_shape = "block";
           enabled_layouts = "tall";

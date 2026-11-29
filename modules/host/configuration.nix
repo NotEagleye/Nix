@@ -91,6 +91,8 @@
       enable = true;
     };
 
+    systemd.services.dunst.enable = false;
+
     programs.sway = {
       enable = true;
       package = pkgs.swayfx;
@@ -115,8 +117,8 @@
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      #jack.enable = true;
-      #wireplumber.enable = true;
+      # jack.enable = true;
+      # wireplumber.enable = true;
     };
 
     virtualisation.libvirtd = {
@@ -152,11 +154,14 @@
     environment.sessionVariables = {
       TERMINAL = "kitty";
       EDITOR = "nvim";
+      
+      WLR_NO_HARDWARE_CURSORS = "1";
     };
 
     environment.systemPackages = with pkgs; [
       # wm/de + utils
-      i3 rofi polybar
+      i3 rofi polybar wl-clipboard
+      awww fuzzel wlsunset
 
       # sound
       pulseaudio
@@ -174,7 +179,7 @@
       virt-manager
 
       # image
-      xclip maim
+      xclip maim grim slurp
 
       # editing
       avidemux
