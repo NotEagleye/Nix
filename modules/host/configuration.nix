@@ -24,8 +24,8 @@
 
     networking.hostName = "nixos";
 
-    networking.firewall.allowedTCPPorts = [ 7777 ];
-    networking.firewall.allowedUDPPorts = [ 7777 ];
+    networking.firewall.allowedTCPPorts = [ 7777 53317 ];
+    networking.firewall.allowedUDPPorts = [ 7777 53317 ];
 
     hardware.graphics = {
       enable = true;
@@ -41,6 +41,8 @@
       powerManagement.enable = true;
       powerManagement.finegrained = false;
     };
+
+    powerManagement.cpuFreqGovernor = "performance";
 
     networking.networkmanager.enable = true;
 
@@ -89,6 +91,12 @@
       enable = true;
     };
 
+    programs.sway = {
+      enable = true;
+      package = pkgs.swayfx;
+      wrapperFeatures.gtk = true;
+    };
+
     services.xserver.xkb = {
       layout = "us";
       variant = "";
@@ -134,7 +142,7 @@
     users.users."lenovo" = {
       isNormalUser = true;
       description = "Lenovo";
-      extraGroups = [ "networkmanager" "wheel" "libvirtd" ];
+      extraGroups = [ "networkmanager" "wheel" "libvirtd" "adbusers" ];
       # packages = with pkgs; [ ];
     };
 
@@ -178,7 +186,11 @@
       ripgrep
 
       # utils
-      wget steam-run steamcmd fastfetch git yt-dlp brightnessctl fzf networkmanagerapplet btop gpu-screen-recorder-ui
+      wget steam-run steamcmd fastfetch
+      git yt-dlp brightnessctl fzf
+      networkmanagerapplet btop gpu-screen-recorder-ui android-tools
+      bluez usbutils gnome-disk-utility parted
+      exfatprogs gcc
 
       # terminal
       kitty
@@ -199,10 +211,11 @@
       innoextract _7zz unrar
 
       # apps
-      discord steam heroic qbittorrent localsend
+      discord steam heroic qbittorrent
+      localsend universal-android-debloater
 
       # media
-      rmpc mpd
+      rmpc mpd mpv
     ];
 
     system.stateVersion = "26.05";

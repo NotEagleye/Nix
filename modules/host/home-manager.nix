@@ -64,6 +64,25 @@
         '';
       };
 
+      wayland.windowManager.sway = {
+        enable = true;
+        package = null;
+        checkConfig = false;
+
+        extraConfig = ''
+          corner_radius 10
+          shadows enable
+          shadow_blur_radius 20
+          shadow_color #0000007F
+
+          blur enable
+          blur_xray disable
+          blur_passes 2
+          blur_radius 5
+          default_dim_inactive 0.1
+        '';
+      };
+
       xsession.windowManager.i3 =
       let
         Wallpaper = Assets + "Wallpapers/NixOSMocha.png";
@@ -194,7 +213,7 @@
 
               startup = [
                 { command = "xrandr --output DP-2 --mode 1920x1080 --rate 144.00 --scale 1 --dpi 96"; notification = false; }
-                { command = "xsct 3500"; notification = false; }
+                { command = "xsct 4000"; notification = false; }
                 { command = "${pkgs.networkmanagerapplet}/bin/nm-applet"; notification = false; }
                 { command = "${pkgs.dunst}/bin/dunst"; notification = false; }
                 { command = "${pkgs.feh}/bin/feh --bg-fill ${Wallpaper}"; always = true; notification = false; }
