@@ -51,6 +51,7 @@ if nixCats("qml") then
 	vim.lsp.config.qmlls = {
 		cmd = {
 			"qmlls",
+			"-E",
 			"-I",
 			"/run/current-system/sw/lib/qt-6/qml",
 		},

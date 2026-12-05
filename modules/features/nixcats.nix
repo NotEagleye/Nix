@@ -64,6 +64,8 @@
 						telescope-nvim
 						catppuccin-nvim
 						blink-cmp
+            multicursor-nvim
+            toggleterm-nvim
 						nvim-autopairs
 						harpoon2
 

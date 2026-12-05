@@ -54,6 +54,7 @@
           ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
           dl-song = "yt-dlp -x --audio-format opus --embed-thumbnail --embed-metadata --embed-subs --sub-langs all -o \"$HOME/Music/%(title)s.%(ext)s\"";
           dl-album = "yt-dlp -x --audio-format opus --embed-thumbnail --embed-metadata --embed-subs --sub-langs all -o \"$HOME/Music/%(playlist_index)s - %(title)s.%(ext)s\"";
+          dl-video = "yt-dlp -f \"bv*+ba/b\" --merge-output-format mp4 --embed-thumbnail --embed-metadata -o \"$HOME/Videos/%(title)s.%(ext)s\"";
           reload = "sudo nixos-rebuild switch --flake /home/lenovo/nixos/#Lenovo";
         };
 
@@ -96,6 +97,8 @@
               criteria = [
                 { app_id = "filemanager"; }
                 { instance = "filemanager"; }
+                { app_id = "launcher"; }
+                { instance = "launcher"; }
               ];
             };
 
@@ -111,6 +114,14 @@
                 {
                   command = "floating enable, resize set 1000 650, move position center";
                   criteria = { instance = "filemanager"; };
+                }
+                {
+                  command = "floating enable, resize set 650 750, move position center";
+                  criteria = { app_id = "launcher"; };
+                }
+                {
+                  command = "floating enable, resize set 650 750, move position center";
+                  criteria = { instance = "launcher"; };
                 }
               ];
             };
@@ -149,7 +160,7 @@
             keybindings = lib.mkOptionDefault {
               "${Modifier}+Return" = "exec ${pkgs.kitty}/bin/kitty";
               "${Modifier}+e" = "exec ${pkgs.kitty}/bin/kitty --app-id filemanager --name filemanager -e ${pkgs.yazi}/bin/yazi";
-              "${Modifier}+r" = "exec fuzzel";
+              "${Modifier}+r" = "exec ${pkgs.kitty}/bin/kitty --app-id launcher --name launcher -e sh -c '${pkgs.fsel}/bin/fsel --detach'";
               "${Modifier}+b" = "exec helium";
 
               "Print" = "exec ${pkgs.grim}/bin/grim -g \"$(${pkgs.slurp}/bin/slurp)\" - | ${pkgs.wl-clipboard}/bin/wl-copy -t image/png";
@@ -366,7 +377,7 @@
         enable = true;
 
         font = {
-          name = "Cascadia Code";
+          name = "Iosevka Medium";
           size = 11.0;
         };
         
@@ -378,7 +389,7 @@
           enable_audio_bell = "no";
           mouse_hide_wait = -1;
 
-          background_opacity = "0.8";
+          background_opacity = "0.7";
           dynamic_background_opacity = "yes";
           cursor_shape = "block";
           enabled_layouts = "tall";

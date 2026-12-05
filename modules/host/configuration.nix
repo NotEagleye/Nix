@@ -6,6 +6,7 @@
 
       # Features
       self.nixosModules.Nixcats-nvim
+      self.nixosModules.MangoWC
 
       # Programs
       self.nixosModules.Froststrap
@@ -156,12 +157,29 @@
       EDITOR = "nvim";
       
       WLR_NO_HARDWARE_CURSORS = "1";
+
+      QML2_IMPORT_PATH = pkgs.lib.concatStringsSep ":" [
+        "${pkgs.quickshell}/lib/qt-6/qml"
+        "${pkgs.qt6.qtdeclarative}/lib/qt-6/qml"
+      ];
     };
 
     environment.systemPackages = with pkgs; [
       # wm/de + utils
       i3 rofi polybar wl-clipboard
-      awww fuzzel wlsunset
+      awww wlsunset quickshell qt6.qtdeclarative
+      fsel
+
+      # cli
+      (pkgs.ani-cli.overrideAttrs (old: {
+        version = "unstable";
+        src = pkgs.fetchFromGitHub {
+          owner = "pystardust";
+          repo = "ani-cli";
+          rev = "master";
+          hash = "sha256-SJOIm1qXnNn7jy36UUbDISp8nodXcCMHIIw0ZvNAEac=";
+        };
+      }))
 
       # sound
       pulseaudio
@@ -185,7 +203,7 @@
       avidemux
       
       # editors
-      vim
+      vim emacs
 
       # neovim
       ripgrep
