@@ -5,7 +5,7 @@
 		];
 	};
 
-	perSystem = {pkgs, system, lib, ...}: {
+	perSystem = {pkgs, system, ...}: {
 		packages.Nixcats-nvim = let
 			luaPath = self + "/config/nvim";
 
@@ -85,11 +85,14 @@
 					luau = [
 						luau-lsp-nvim
 					];
+          discord = with pkgs.vimPlugins; [
+            cord-nvim
+          ];
 				};
 			};
 			
 			packageDefinitions = {
-				nvim = { pkgs, ... }: {
+				nvim = { ... }: {
 					settings = {
 						wrapRc = true;
 						aliases = ["vim" "vi"];
@@ -100,6 +103,7 @@
 						luau = true;
 						c = true;
 						qml = true;
+            discord = true;
 					};
 				};
 			};
