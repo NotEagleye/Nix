@@ -7,9 +7,9 @@
       # Features
       self.nixosModules.Nixcats-nvim
       self.nixosModules.MangoWC
+      self.nixosModules.Wally
 
       # Programs
-      self.nixosModules.Froststrap
       self.nixosModules.Helium
       self.nixosModules.SKLauncher
 
@@ -20,7 +20,7 @@
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
 
-    boot.kernelPackages = pkgs.linuxPackages_7_1;
+    boot.kernelPackages = pkgs.linuxPackages_latest;
     boot.kernelParams = [ "acpi_backlight=native" "amd_pstate=active" "nvidia_drm.modeset=1" ];
 
     networking.hostName = "nixos";
@@ -28,16 +28,22 @@
     networking.firewall.allowedTCPPorts = [ 7777 53317 ];
     networking.firewall.allowedUDPPorts = [ 7777 53317 ];
 
+    hardware.xpadneo.enable = true;
     hardware.graphics = {
       enable = true;
       enable32Bit = true;
+    };
+
+    hardware.bluetooth = {
+      enable = true;
+      powerOnBoot = true;
     };
 
     hardware.nvidia = {
       modesetting.enable = true;
       open = true;
       nvidiaSettings = true;
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
+      package = config.boot.kernelPackages.nvidiaPackages.production;
 
       powerManagement.enable = true;
       powerManagement.finegrained = false;
@@ -106,9 +112,26 @@
     };
 
     services.flatpak.enable = true;
+
     xdg.portal = {
       enable = true;
-      extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+
+      extraPortals = with pkgs; [
+        pkgs.xdg-desktop-portal-gtk
+        xdg-desktop-portal-wlr
+      ];
+      wlr = {
+        enable = true;
+        settings = {
+          screencast = {
+            output_name = "eDP-1";
+            max_fps = 144;
+            chooser_type = "none";
+          };
+        };
+      };
+
+      config.common.default = "*";
     };
 
     services.pulseaudio.enable = false;
@@ -167,8 +190,10 @@
     environment.systemPackages = with pkgs; [
       # wm/de + utils
       i3 rofi polybar wl-clipboard
+
       awww wlsunset quickshell qt6.qtdeclarative
-      fsel
+
+      fsel fuzzel
 
       # cli
       (pkgs.ani-cli.overrideAttrs (old: {
@@ -200,7 +225,7 @@
       xclip maim grim slurp
 
       # editing
-      avidemux
+      ffmpeg
       
       # editors
       vim emacs
@@ -210,10 +235,14 @@
 
       # utils
       wget steam-run steamcmd fastfetch
+
       git yt-dlp brightnessctl fzf
+      
       networkmanagerapplet btop gpu-screen-recorder-ui android-tools
+
       bluez usbutils gnome-disk-utility parted
-      exfatprogs gcc
+
+      exfatprogs gcc rojo wally
 
       # terminal
       kitty
@@ -235,10 +264,13 @@
 
       # apps
       discord steam heroic qbittorrent
-      localsend universal-android-debloater
+
+      localsend universal-android-debloater 
 
       # media
-      rmpc mpd mpv
+      rmpc mpd mpv cmus
+
+      tauon
     ];
 
     system.stateVersion = "26.05";

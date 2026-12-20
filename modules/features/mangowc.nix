@@ -42,15 +42,15 @@
           close = "0.08,0.92,0,1";
         };
 
-        windowrule = [
-          "isfloating:1,width:1000,height:650,appid:filemanager"
-          "isfloating:1,width:1000,height:650,title:filemanager"
+        window_rule = [
+          "is_floating:1,width:1000,height:650,app_id:filemanager"
+          "is_floating:1,width:1000,height:650,title:filemanager"
 
-          "isfloating:1,width:650,height:750,appid:launcher"
-          "isfloating:1,width:650,height:750,title:launcher"
+          "is_floating:1,width:650,height:750,app_id:launcher"
+          "is_floating:1,width:650,height:750,title:launcher"
         ];
 
-        monitorrule = [
+        monitor_rule = [
           "name:^eDP-1$,width:1920,height:1080,refresh:144.003,x:0,y:0,scale:1"
         ];
 
